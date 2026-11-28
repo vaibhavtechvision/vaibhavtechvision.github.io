@@ -397,9 +397,158 @@
     renderNotes();
   })();
   </script>
-  <h2>More AI Tools Are Coming</h2>
-  <p>We are working on more AI tools, such as describing photos and reading documents with AI. They will appear on this page one by one.</p>
+  <section aria-labelledby="photo-heading">
+    <h2 id="photo-heading">Describe a Photo</h2>
+    <p>Choose a photo from your device, and this tool tells you what is in it in simple words. You can also ask a question about the photo, for example "What does the sign say?" The photo is sent to our server only to make the description; it is not stored. A photo smaller than about 5 MB works best.</p>
+    <p>
+      <label for="photo-input">Choose a photo</label><br>
+      <input type="file" id="photo-input" accept="image/*">
+    </p>
+    <p>
+      <label for="photo-question">Ask a question about the photo (optional)</label><br>
+      <input type="text" id="photo-question" style="width:100%;max-width:40em;">
+    </p>
+    <p>
+      <button type="button" id="photo-describe" class="button">Describe the photo</button>
+      <button type="button" id="photo-listen" class="button" hidden>Listen to the description</button>
+    </p>
+    <p id="photo-status" role="status" aria-live="polite"></p>
+    <p id="photo-result" role="status" aria-live="polite"></p>
+  </section>
+  <section aria-labelledby="picture-heading">
+    <h2 id="picture-heading">Make a Picture</h2>
+    <p>Type what you want to see, for example "a red apple on a white table", and press the button. The picture appears on this page, with a button to download it.</p>
+    <p>
+      <label for="picture-prompt">Describe the picture you want</label><br>
+      <input type="text" id="picture-prompt" style="width:100%;max-width:40em;">
+    </p>
+    <p>
+      <button type="button" id="picture-make" class="button">Make the picture</button>
+    </p>
+    <p id="picture-status" role="status" aria-live="polite"></p>
+    <div id="picture-result"></div>
+  </section>
+  <h2>All AI Tools</h2>
+  <p>This page now has three AI tools: Ask AI answers your questions, Describe a Photo tells you what is in a photo, and Make a Picture draws a picture from your words. For documents and for audio or video files, use the <a href="document-reader.html">AI Document Reader</a>: it reads documents aloud, writes down what is said in a recording, summarizes, and answers questions.</p>
 
+  <script>
+  (function () {
+    var BASE = "https://vtv-ai.vaibhavtechvision.workers.dev";
+    function $(id) { return document.getElementById(id); }
+    function sayTo(id, msg) { var el = $(id); if (el) el.textContent = msg; }
+
+    var currentAudio = null;
+    function speakText(text, statusId) {
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+      if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); }
+      fetch(BASE + "/speech", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text.slice(0, 5000) })
+      }).then(function (r) {
+        if (!r.ok || !(r.headers.get("Content-Type") || "").startsWith("audio/")) throw new Error("no voice");
+        return r.blob();
+      }).then(function (blob) {
+        currentAudio = new Audio(URL.createObjectURL(blob));
+        currentAudio.play().catch(function () {
+          sayTo(statusId, "The voice is ready. Press the Listen button again to play it.");
+        });
+      }).catch(function () {
+        if ("speechSynthesis" in window) {
+          var u = new SpeechSynthesisUtterance(text);
+          window.speechSynthesis.speak(u);
+        } else {
+          sayTo(statusId, "Sorry, no voice is available on this device.");
+        }
+      });
+    }
+
+    /* Describe a Photo */
+    var photoFile = null, lastDescription = "";
+    $("photo-input").addEventListener("change", function () {
+      photoFile = this.files[0] || null;
+      if (photoFile) {
+        sayTo("photo-status", "Photo chosen: " + photoFile.name + ". Now press the Describe the photo button.");
+        $("photo-result").textContent = "";
+        $("photo-listen").hidden = true;
+      }
+    });
+    $("photo-describe").addEventListener("click", function () {
+      if (!photoFile) { sayTo("photo-status", "Please choose a photo first."); return; }
+      if (photoFile.size > 5200000) { sayTo("photo-status", "This photo is too large. Please choose one smaller than about 5 MB."); return; }
+      sayTo("photo-status", "Describing your photo. Please wait.");
+      $("photo-result").textContent = "";
+      $("photo-listen").hidden = true;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var b64 = String(reader.result).split(",")[1] || "";
+        var question = $("photo-question").value.trim();
+        fetch(BASE + "/describe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: b64, question: question })
+        }).then(function (r) {
+          return r.json().then(function (d) { return { status: r.status, d: d }; });
+        }).then(function (res) {
+          var d = res.d || {};
+          if (d.description) {
+            lastDescription = d.description;
+            $("photo-result").textContent = "Description: " + d.description;
+            $("photo-listen").hidden = false;
+            sayTo("photo-status", "The description is ready below. Press Listen to the description to hear it aloud.");
+          } else if (res.status === 400 && d.error) {
+            sayTo("photo-status", d.error);
+          } else {
+            sayTo("photo-status", "Sorry, the photo could not be described right now. Please try again later.");
+          }
+        }).catch(function () {
+          sayTo("photo-status", "Sorry, the photo could not be described right now. Please check your internet and try again later.");
+        });
+      };
+      reader.onerror = function () { sayTo("photo-status", "This photo file could not be read. Please try a different photo."); };
+      reader.readAsDataURL(photoFile);
+    });
+    $("photo-listen").addEventListener("click", function () {
+      if (lastDescription) speakText(lastDescription, "photo-status");
+    });
+
+    /* Make a Picture */
+    var picUrl = null;
+    $("picture-make").addEventListener("click", function () {
+      var prompt = $("picture-prompt").value.trim();
+      if (!prompt) { sayTo("picture-status", "Please describe the picture you want first."); return; }
+      sayTo("picture-status", "Making your picture. This can take up to half a minute. Please wait.");
+      $("picture-result").innerHTML = "";
+      fetch(BASE + "/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt })
+      }).then(function (r) {
+        if (!r.ok || !(r.headers.get("Content-Type") || "").startsWith("image/")) throw new Error("no image");
+        return r.blob();
+      }).then(function (blob) {
+        if (picUrl) URL.revokeObjectURL(picUrl);
+        picUrl = URL.createObjectURL(blob);
+        var img = document.createElement("img");
+        img.src = picUrl;
+        img.alt = "Picture made from your words: " + prompt;
+        img.style.maxWidth = "100%";
+        var dl = document.createElement("a");
+        dl.href = picUrl;
+        dl.download = "vtv-picture.jpg";
+        dl.className = "button";
+        dl.textContent = "Download the picture";
+        var box = $("picture-result");
+        box.appendChild(img);
+        box.appendChild(document.createElement("br"));
+        box.appendChild(dl);
+        sayTo("picture-status", "Your picture is ready. It is shown below, with a Download the picture button under it.");
+      }).catch(function () {
+        sayTo("picture-status", "Sorry, the picture could not be made right now. Please try again later.");
+      });
+    });
+  })();
+  </script>
 </main>
 
 <footer class="site-footer">

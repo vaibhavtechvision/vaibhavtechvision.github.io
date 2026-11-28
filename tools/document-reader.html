@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Document Reader | Vaibhav Tech Vision</title>
-<meta name="description" content="Choose a PDF, Word or plain text file and this free tool reads it aloud, summarizes it in simple words and answers your questions about it. Accessible for blind and low-vision users.">
+<meta name="description" content="Choose a PDF, Word, plain text, audio or video file and this free tool reads it aloud, writes down speech, summarizes it in simple words and answers your questions about it. Accessible for blind and low-vision users.">
 <link rel="stylesheet" href="../assets/style.css?v=4">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 </head>
@@ -64,14 +64,14 @@
 
 <main id="main">
   <h1>AI Document Reader</h1>
-  <p>Choose a PDF, Word (.docx) or plain text file, and this page helps you read it: it can read the document aloud in your device voice, summarize it in simple words, and answer your questions about it. Every control has a clear label, works from the keyboard, and speaks its status.</p>
-  <p class="hint"><strong>Privacy:</strong> your file is opened and read on your own device; it is not uploaded anywhere. Only when you press the Summarize or Ask buttons is the document text sent to the same AI service that powers our Ask AI tool, so that it can write the summary or the answer. Do not use documents that contain passwords, identity numbers or other sensitive information. AI answers may be wrong; verify important facts.</p>
+  <p>Choose a PDF, Word (.docx), plain text, audio or video file, and this page helps you with it: it can read documents aloud in your device voice, write down what is said in audio and video files, summarize in simple words, and answer your questions about it. Every control has a clear label, works from the keyboard, and speaks its status.</p>
+  <p class="hint"><strong>Privacy:</strong> PDF, Word and text files are opened and read on your own device; they are not uploaded anywhere. For an audio or video file, the sound is sent to our AI service only to write down what is said. When you press the Summarize or Ask buttons, the text is sent to the same AI service that powers our Ask AI tool, so that it can write the summary or the answer. Do not use files that contain passwords, identity numbers or other sensitive information. AI answers may be wrong; verify important facts.</p>
   <p class="hint">Have a photo of a document instead of a file? First use our <a href="image-to-text.html">Picture to Text Reader</a> to get its text, then paste that text into the document text box below.</p>
 
   <h2>Step 1: choose your document</h2>
   <p>
-    <label for="dr-file">Choose a document (PDF, Word .docx, or plain text file)</label><br>
-    <input type="file" id="dr-file" accept=".pdf,.docx,.txt,.md,.text">
+    <label for="dr-file">Choose a file (PDF, Word .docx, plain text, audio or video)</label><br>
+    <input type="file" id="dr-file" accept=".pdf,.docx,.txt,.md,.text,.mp3,.m4a,.wav,.ogg,.oga,.opus,.aac,.flac,.mp4,.webm,.mov,.m4v">
   </p>
   <p id="dr-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p>
@@ -250,21 +250,96 @@
     say('Reading your document, please wait...');
     try{
       var text='';
+      var isMedia=/\.(mp3|m4a|wav|ogg|oga|opus|aac|flac|mp4|webm|mov|m4v)$/.test(name);
       if(/\.(txt|md|text)$/.test(name)){ text=(await f.text()).trim(); }
       else if(/\.pdf$/.test(name)){ text=await extractPdf(f); }
       else if(/\.docx$/.test(name)){ text=await extractDocx(f); }
-      else { say('Sorry: this file type is not supported. Please choose a PDF, a Word .docx, or a plain text file.'); return; }
+      else if(isMedia){
+        say('Listening to your file and writing down the speech. Long files take a while. Please wait...');
+        text=await transcribeMedia(f);
+      }
+      else { say('Sorry: this file type is not supported. Please choose a PDF, a Word .docx, a plain text, an audio or a video file.'); return; }
       if(!text){
-        say('Sorry: no text could be found in this document. If it is made of scanned photos of pages, use the Picture to Text Reader first.');
+        say(isMedia
+          ? 'Sorry: no speech could be heard in this file. Please try another file.'
+          : 'Sorry: no text could be found in this document. If it is made of scanned photos of pages, use the Picture to Text Reader first.');
         return;
       }
       $('dr-text').value=text;
       var words=text.split(/\s+/).length;
-      say('Document loaded: '+f.name+'. Found '+words+' words. The text is now in the document text box.');
+      say((isMedia?'Transcription ready: ':'Document loaded: ')+f.name+'. Found '+words+' words. The text is now in the document text box. You can listen to it, summarize it, or ask questions about it.');
     }catch(e){
-      say('Sorry: that document could not be read. It may be damaged or locked with a password.');
+      var m=(e&&e.userMessage)?e.userMessage:'Sorry: that file could not be read. It may be damaged or locked.';
+      say(m);
     }
   });
+
+  /* ---------- audio and video transcription ---------- */
+  var TRANSCRIBE_URL=WORKER.replace(/\/chat$/,'')+'/transcribe';
+
+  function encodeWav(samples,rate){
+    var n=samples.length;
+    var buf=new ArrayBuffer(44+n*2);
+    var v=new DataView(buf);
+    function ascii(off,s){ for(var i=0;i<s.length;i++) v.setUint8(off+i,s.charCodeAt(i)); }
+    ascii(0,'RIFF'); v.setUint32(4,36+n*2,true); ascii(8,'WAVE'); ascii(12,'fmt ');
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+    ascii(36,'data'); v.setUint32(40,n*2,true);
+    for(var i=0;i<n;i++){
+      var s=Math.max(-1,Math.min(1,samples[i]));
+      v.setInt16(44+i*2, s<0?s*32768:s*32767, true);
+    }
+    return buf;
+  }
+
+  async function postTranscribe(wavBuf){
+    var r;
+    try{
+      r=await fetch(TRANSCRIBE_URL,{method:'POST',headers:{'Content-Type':'audio/wav'},body:wavBuf});
+    }catch(e){
+      var err=new Error('network'); err.userMessage='Sorry: the AI service could not be reached. Please check your internet and try again.'; throw err;
+    }
+    var d=null;
+    try{ d=await r.json(); }catch(e){}
+    if(r.ok&&d&&typeof d.text==='string') return d.text;
+    if(r.status===400&&d&&d.error){ var e2=new Error('bad'); e2.userMessage='Sorry: '+d.error; throw e2; }
+    var e3=new Error('busy'); e3.userMessage='Sorry: the speech could not be written down right now. Please try again later.'; throw e3;
+  }
+
+  async function transcribeMedia(f){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(!AC||!OC){ var e0=new Error('noaudio'); e0.userMessage='Sorry: this browser cannot read audio files. Please try a newer browser.'; throw e0; }
+    var buf=await f.arrayBuffer();
+    var ac=new AC();
+    var decoded;
+    try{
+      decoded=await ac.decodeAudioData(buf);
+    }catch(e){
+      var e1=new Error('decode'); e1.userMessage='Sorry: the sound in this file could not be read. Please try a different file.'; throw e1;
+    }finally{
+      if(ac.close) ac.close();
+    }
+    var rate=16000;
+    var oc=new OC(1,Math.max(1,Math.ceil(decoded.duration*rate)),rate);
+    var srcn=oc.createBufferSource();
+    srcn.buffer=decoded;
+    srcn.connect(oc.destination);
+    srcn.start(0);
+    var rendered=await oc.startRendering();
+    var pcm=rendered.getChannelData(0);
+    var perChunk=rate*360;
+    var chunks=Math.max(1,Math.ceil(pcm.length/perChunk));
+    var parts=[];
+    for(var i=0;i<chunks;i++){
+      if(chunks>1) say('Writing down the speech, part '+(i+1)+' of '+chunks+'...');
+      var wav=encodeWav(pcm.subarray(i*perChunk,(i+1)*perChunk),rate);
+      var t=await postTranscribe(wav);
+      if(t&&t.trim()) parts.push(t.trim());
+    }
+    return parts.join('\n\n').trim();
+  }
 
   /* ---------- AI answers ---------- */
   function addResult(title,text){
