@@ -72,12 +72,6 @@
     <label for="ai-input">Type your question. You can ask in English or Hindi.</label><br>
     <textarea id="ai-input" rows="3" aria-describedby="ai-counter" style="width:100%;max-width:40em;"></textarea><br>
     <p id="ai-counter">0 characters</p>
-    <p id="ai-examples-label" style="margin-bottom:0.2em;">Or try an example question:</p>
-    <div role="group" aria-labelledby="ai-examples-label">
-      <button type="button" class="button ai-example">What is artificial intelligence in simple words?</button>
-      <button type="button" class="button ai-example">Explain how screen readers help blind people.</button>
-      <button type="button" class="button ai-example">Give me three simple tips for learning English.</button>
-    </div>
     <button type="submit" id="ai-send" class="button">Send</button>
     <button type="button" id="ai-stop" class="button" hidden>Stop the voice</button>
   </form>
@@ -122,15 +116,6 @@
     }
     input.addEventListener("input", updateCounter);
     updateCounter();
-    var exampleButtons = document.querySelectorAll(".ai-example");
-    for (var ei = 0; ei < exampleButtons.length; ei++) {
-      exampleButtons[ei].addEventListener("click", function () {
-        input.value = this.textContent;
-        updateCounter();
-        input.focus();
-        say("Example question added. Press the Send button to ask it.");
-      });
-    }
 
     var voiceCache = new Map();
     var currentAudio = null;
