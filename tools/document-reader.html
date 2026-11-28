@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Document Reader | Vaibhav Tech Vision</title>
+<meta name="description" content="Choose a PDF, Word or plain text file and this free tool reads it aloud, summarizes it in simple words and answers your questions about it. Accessible for blind and low-vision users.">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <a class="brand" href="../index.html">Vaibhav Tech Vision
+    <span class="tagline">Accessible technology for everyone</span>
+  </a>
+  <nav class="main-nav" aria-label="Main">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="site-menu">Menu</button>
+    <ul class="menu" id="site-menu">
+      <li><a href="../index.html">Home</a></li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="events-menu">Events</button>
+        <ul class="submenu" id="events-menu">
+          <li><a href="../events/index.html">All Events</a></li>
+          <li><a href="../events/upcoming.html">Upcoming Events</a></li>
+          <li><a href="../events/past.html">Past Events</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="tools-menu">Tools</button>
+        <ul class="submenu" id="tools-menu">
+          <li><a href="../tools/index.html">All Tools</a></li>
+          <li><a href="../tools/ai-studio.html">AI Studio</a></li>
+          <li><a href="../tools/pdf-manipulation.html">PDF Manipulation Tools</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="contents-menu">Contents</button>
+        <ul class="submenu" id="contents-menu">
+          <li><a href="../contents/blog.html">Blog</a></li>
+          <li><a href="../contents/apps.html">Apps</a></li>
+          <li><a href="../contents/jobs.html">Jobs</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="who-menu">Who We Are</button>
+        <ul class="submenu" id="who-menu">
+          <li><a href="../about.html">About Us</a></li>
+          <li><a href="../who-we-are/our-team.html">Our Team</a></li>
+          <li><a href="../who-we-are/our-channels.html">Our Channels</a></li>
+          <li><a href="../who-we-are/contact.html">Contact Us</a></li>
+          <li><a href="../who-we-are/join-groups.html">Join Our Groups</a></li>
+          <li><a href="../who-we-are/volunteer.html">Join as Volunteer</a></li>
+        </ul>
+      </li>
+      <li><a href="../courses.html">Courses</a></li>
+      <li><a href="../playlists.html">Playlists</a></li>
+      <li><a href="../shop.html">Shop</a></li>
+      <li><a href="../developers.html">Developers</a></li>
+    </ul>
+  </nav>
+</header>
+
+
+<main id="main">
+  <h1>AI Document Reader</h1>
+  <p>Choose a PDF, Word (.docx) or plain text file, and this page helps you read it: it can read the document aloud in your device voice, summarize it in simple words, and answer your questions about it. Every control has a clear label, works from the keyboard, and speaks its status.</p>
+  <p class="hint"><strong>Privacy:</strong> your file is opened and read on your own device; it is not uploaded anywhere. Only when you press the Summarize or Ask buttons is the document text sent to the same AI service that powers our Ask AI tool, so that it can write the summary or the answer. Do not use documents that contain passwords, identity numbers or other sensitive information. AI answers may be wrong; verify important facts.</p>
+  <p class="hint">Have a photo of a document instead of a file? First use our <a href="image-to-text.html">Picture to Text Reader</a> to get its text, then paste that text into the document text box below.</p>
+
+  <h2>Step 1: choose your document</h2>
+  <p>
+    <label for="dr-file">Choose a document (PDF, Word .docx, or plain text file)</label><br>
+    <input type="file" id="dr-file" accept=".pdf,.docx,.txt,.md,.text">
+  </p>
+  <p id="dr-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p>
+    <label for="dr-text">Document text. This box fills in automatically after you choose a file. You can also paste or type text here directly.</label><br>
+    <textarea id="dr-text" rows="8" style="width:100%;max-width:40em;"></textarea>
+  </p>
+
+  <h2>Step 2: listen to it</h2>
+  <p class="hint">The Pause and Stop buttons control everything this page reads aloud, including the Listen buttons under answers.</p>
+  <p>
+    <button class="action" type="button" id="dr-speak">Read the document aloud</button>
+    <button class="action" type="button" id="dr-pause" aria-pressed="false">Pause</button>
+    <button class="action" type="button" id="dr-stop">Stop</button>
+  </p>
+
+  <h2>Step 3: get a summary</h2>
+  <p>
+    <button class="action" type="button" id="dr-summarize">Summarize the document</button>
+  </p>
+
+  <h2>Step 4: ask questions about it</h2>
+  <p>
+    <label for="dr-question">Your question about the document</label><br>
+    <input type="text" id="dr-question" maxlength="500" style="width:100%;max-width:40em;"><br>
+    <button class="action" type="button" id="dr-ask">Ask about the document</button>
+  </p>
+
+  <h2>Answers</h2>
+  <div id="dr-results" role="log" aria-live="polite" aria-label="Answers from the AI Document Reader"></div>
+</main>
+
+<footer class="site-footer">
+  <nav aria-label="Quick Links">
+    <h2 class="footer-heading">Quick Links</h2>
+    <ul>
+      <li><a href="../about.html">About Us</a></li>
+      <li><a href="../who-we-are/contact.html">Contact Us</a></li>
+      <li><a href="../who-we-are/our-team.html">Our Team</a></li>
+      <li><a href="../who-we-are/our-channels.html">Our Channels</a></li>
+      <li><a href="../who-we-are/join-groups.html">Join Our Groups</a></li>
+      <li><a href="../who-we-are/volunteer.html">Join as Volunteer</a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Products and Services">
+    <h2 class="footer-heading">Products and Services</h2>
+    <ul>
+      <li><a href="../courses.html">Our Courses</a></li>
+      <li><a href="../tools/ai-studio.html">AI Studio</a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Follow Us">
+    <h2 class="footer-heading">Follow Us</h2>
+    <ul>
+      <li><a href="https://www.youtube.com/@vaibhavtechvision581">YouTube</a></li>
+      <li><a href="https://whatsapp.com/channel/0029VaAIUBYBadmTkFVSI12H">WhatsApp Channel</a></li>
+      <li><a href="https://t.me/vaibhavtechvision">Telegram Channel</a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Policies">
+    <h2 class="footer-heading">Policies</h2>
+    <ul>
+      <li><a href="../privacy.html">Privacy Policy</a></li>
+      <li><a href="../terms.html">Terms of Use</a></li>
+      <li><a href="../disclaimer.html">Disclaimer</a></li>
+      <li><a href="../accessibility.html">Accessibility</a></li>
+      <li><a href="../sitemap.html">Sitemap</a></li>
+    </ul>
+  </nav>
+  <p class="copyright">&#169; Vaibhav Tech Vision. All rights reserved. This website does not collect any personal information; everything you type into our tools stays on your own device.</p>
+</footer>
+<script src="../assets/main.js?v=3"></script>
+<script src="../assets/lib/pdf.min.js"></script>
+<script src="../assets/lib/docx/mammoth.browser.min.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var WORKER="https://vtv-ai.vaibhavtechvision.workers.dev/chat";
+
+  function say(text){
+    var st=$('dr-status');
+    st.textContent='';
+    window.setTimeout(function(){st.textContent=text;},40);
+  }
+
+  /* ---------- speech (device voice, chunked) ---------- */
+  var chunks=[], speaking=false, stopped=false, paused=false;
+
+  function setToggle(isPaused){
+    $('dr-pause').textContent=isPaused?'Resume':'Pause';
+    $('dr-pause').setAttribute('aria-pressed',isPaused?'true':'false');
+  }
+  function chunkText(text){
+    var out=[], rest=text.replace(/\s+/g,' ').trim();
+    while(rest.length>1200){
+      var cut=rest.lastIndexOf('. ',1200);
+      if(cut<400) cut=rest.lastIndexOf(' ',1200);
+      if(cut<400) cut=1200;
+      out.push(rest.slice(0,cut+1).trim());
+      rest=rest.slice(cut+1).trim();
+    }
+    if(rest) out.push(rest);
+    return out;
+  }
+  function speakNext(){
+    if(stopped){ speaking=false; setToggle(false); say('Stopped.'); return; }
+    if(!chunks.length){
+      speaking=false; setToggle(false);
+      say('Finished reading.');
+      return;
+    }
+    var part=chunks.shift();
+    var u=new SpeechSynthesisUtterance(part);
+    u.lang=/[\u0900-\u097F]/.test(part)?'hi-IN':'en-IN';
+    u.onend=function(){ if(!paused) speakNext(); };
+    u.onerror=function(){ speaking=false; setToggle(false); say('Sorry, your device voice failed to play.'); };
+    speechSynthesis.speak(u);
+  }
+  function startSpeaking(text){
+    if(!('speechSynthesis' in window)){ say('Sorry, this browser has no device voice.'); return; }
+    stopSpeaking(true);
+    chunks=chunkText(text);
+    if(!chunks.length){ say('There is no text to read.'); return; }
+    speaking=true; stopped=false; paused=false; setToggle(false);
+    say('Reading aloud. '+chunks.length+(chunks.length===1?' part.':' parts.'));
+    speakNext();
+  }
+  function stopSpeaking(silent){
+    stopped=true; paused=false;
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    speaking=false; setToggle(false);
+    if(!silent) say('Stopped.');
+  }
+  $('dr-speak').addEventListener('click',function(){
+    var text=$('dr-text').value.trim();
+    if(!text){ say('Sorry: there is no document text yet. Choose a file or paste text first.'); return; }
+    startSpeaking(text);
+  });
+  $('dr-stop').addEventListener('click',function(){ stopSpeaking(false); });
+  $('dr-pause').addEventListener('click',function(){
+    if(!('speechSynthesis' in window)) return;
+    if(!speaking){ say('Nothing is playing right now.'); return; }
+    if(!paused){
+      speechSynthesis.pause(); paused=true; setToggle(true);
+      say('Paused. Press the same button again to resume.');
+    }else{
+      speechSynthesis.resume(); paused=false; setToggle(false);
+      say('Speaking...');
+    }
+  });
+  window.addEventListener('pagehide',function(){ if('speechSynthesis' in window) speechSynthesis.cancel(); });
+
+  /* ---------- file loading and text extraction ---------- */
+  if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='../assets/lib/pdf.worker.min.js';
+
+  async function extractPdf(f){
+    var buf=await f.arrayBuffer();
+    var pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    var parts=[];
+    for(var p=1;p<=pdf.numPages;p++){
+      say('Reading page '+p+' of '+pdf.numPages+'...');
+      var page=await pdf.getPage(p);
+      var tc=await page.getTextContent();
+      parts.push(tc.items.map(function(it){return it.str;}).join(' '));
+    }
+    return parts.join('\n\n').replace(/[ \t]+/g,' ').trim();
+  }
+  async function extractDocx(f){
+    var buf=await f.arrayBuffer();
+    var r=await mammoth.extractRawText({arrayBuffer:buf});
+    return (r.value||'').trim();
+  }
+  $('dr-file').addEventListener('change',async function(){
+    var f=this.files[0];
+    if(!f) return;
+    var name=(f.name||'').toLowerCase();
+    say('Reading your document, please wait...');
+    try{
+      var text='';
+      if(/\.(txt|md|text)$/.test(name)){ text=(await f.text()).trim(); }
+      else if(/\.pdf$/.test(name)){ text=await extractPdf(f); }
+      else if(/\.docx$/.test(name)){ text=await extractDocx(f); }
+      else { say('Sorry: this file type is not supported. Please choose a PDF, a Word .docx, or a plain text file.'); return; }
+      if(!text){
+        say('Sorry: no text could be found in this document. If it is made of scanned photos of pages, use the Picture to Text Reader first.');
+        return;
+      }
+      $('dr-text').value=text;
+      var words=text.split(/\s+/).length;
+      say('Document loaded: '+f.name+'. Found '+words+' words. The text is now in the document text box.');
+    }catch(e){
+      say('Sorry: that document could not be read. It may be damaged or locked with a password.');
+    }
+  });
+
+  /* ---------- AI answers ---------- */
+  function addResult(title,text){
+    var box=$('dr-results');
+    var wrap=document.createElement('div');
+    wrap.style.marginBottom='1em';
+    var h=document.createElement('p');
+    var strong=document.createElement('strong');
+    strong.textContent=title;
+    h.appendChild(strong);
+    var p=document.createElement('p');
+    p.textContent=text;
+    var listen=document.createElement('button');
+    listen.type='button'; listen.className='button';
+    listen.textContent='Listen to this answer';
+    listen.addEventListener('click',function(){ startSpeaking(text); });
+    var copy=document.createElement('button');
+    copy.type='button'; copy.className='button';
+    copy.textContent='Copy this answer';
+    copy.addEventListener('click',function(){
+      function done(ok){ say(ok?'Answer copied.':'Copying failed on this device.'); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+      }else{
+        var ta=document.createElement('textarea');
+        ta.value=text; document.body.appendChild(ta); ta.select();
+        var ok=false; try{ok=document.execCommand('copy');}catch(e){}
+        document.body.removeChild(ta); done(ok);
+      }
+    });
+    wrap.appendChild(h); wrap.appendChild(p); wrap.appendChild(listen); wrap.appendChild(copy);
+    box.appendChild(wrap);
+  }
+
+  var busy=false;
+  async function askWorker(message){
+    var r=await fetch(WORKER,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:message})
+    });
+    var d=await r.json();
+    return d.answer||d.error||'Sorry, something went wrong. Please try again.';
+  }
+  function splitForAi(text,size){
+    var out=[], rest=text;
+    while(rest.length>size){
+      var cut=rest.lastIndexOf('. ',size);
+      if(cut<size*0.5) cut=rest.lastIndexOf(' ',size);
+      if(cut<size*0.5) cut=size;
+      out.push(rest.slice(0,cut+1).trim());
+      rest=rest.slice(cut+1).trim();
+    }
+    if(rest) out.push(rest);
+    return out;
+  }
+
+  $('dr-summarize').addEventListener('click',async function(){
+    var text=$('dr-text').value.trim();
+    if(!text){ say('Sorry: there is no document text yet. Choose a file or paste text first.'); return; }
+    if(busy){ say('Please wait, the current request is still running.'); return; }
+    busy=true; this.disabled=true; $('dr-ask').disabled=true;
+    try{
+      var parts=splitForAi(text,7000);
+      var truncated=false;
+      if(parts.length>8){ parts=parts.slice(0,8); truncated=true; }
+      var answer;
+      if(parts.length===1){
+        say('Writing the summary, please wait...');
+        answer=await askWorker('Summarize the following document in simple, clear language. Use short paragraphs.\n\n'+parts[0]);
+      }else{
+        say('Your document is long, so it is being summarized in '+parts.length+' parts. Please wait...');
+        var partials=[];
+        for(var i=0;i<parts.length;i++){
+          say('Summarizing part '+(i+1)+' of '+parts.length+'...');
+          partials.push(await askWorker('This is part '+(i+1)+' of '+parts.length+' of one document. Summarize this part briefly.\n\n'+parts[i]));
+        }
+        say('Combining the parts into one summary...');
+        answer=await askWorker('Here are brief summaries of the '+parts.length+' parts of one document. Combine them into one clear, simple summary.\n\n'+partials.join('\n\n'));
+        if(truncated) answer=answer+'\n\n(Note: the document was very long, so only its first part was summarized.)';
+      }
+      addResult('Summary',answer);
+      say('Your summary is ready under Answers.');
+    }catch(e){
+      say('Sorry, the AI service could not be reached. Please check your internet and try again.');
+    }
+    busy=false; this.disabled=false; $('dr-ask').disabled=false;
+  });
+
+  $('dr-ask').addEventListener('click',async function(){
+    var q=$('dr-question').value.trim();
+    var text=$('dr-text').value.trim();
+    if(!text){ say('Sorry: there is no document text yet. Choose a file or paste text first.'); return; }
+    if(!q){ say('Sorry: please type your question first.'); return; }
+    if(busy){ say('Please wait, the current request is still running.'); return; }
+    busy=true; this.disabled=true; $('dr-summarize').disabled=true;
+    try{
+      var ctx=text;
+      var note='';
+      if(ctx.length>9000){ ctx=ctx.slice(0,9000); note='\n\n(Note: your document is very long, so this answer used only its first part.)'; }
+      say('Finding the answer, please wait...');
+      var answer=await askWorker('Answer the question using only the document text below. If the answer is not in the text, say so.\n\nQuestion: '+q+'\n\nDocument text:\n'+ctx);
+      addResult('Question: '+q,answer+note);
+      say('The answer is ready under Answers.');
+    }catch(e){
+      say('Sorry, the AI service could not be reached. Please check your internet and try again.');
+    }
+    busy=false; this.disabled=false; $('dr-summarize').disabled=false;
+  });
+})();
+</script>
+</body>
+</html>
