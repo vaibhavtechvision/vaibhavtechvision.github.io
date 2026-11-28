@@ -64,18 +64,27 @@
 <main id="main">
 <h1>AI Studio</h1>
   <p>Welcome to AI Studio, the home of simple and accessible AI tools on Vaibhav Tech Vision. Our first tool, the VTV Assistant (our AI assistant), is ready. Type any question in plain language and get a clear, simple answer. Press Listen to hear an AI voice. If the free AI voice is unavailable, your device voice is used instead.</p>
-  <p>AI voice is generated only when you press Listen. The same answer audio is reused while this page stays open. Free limits are shared by all visitors: Gemini currently allows 10 new audio requests per day. After that, free Fish Audio and free HeyGen voices share the OpenRouter free allowance of up to 50 requests per day, also used by backup chat. The HeyGen voice listing currently ends on 30 November 2026. Availability may be lower and providers can change when a free limit is reached.</p>
+  <p>AI voice is generated only when you press Listen. The same answer audio is reused while this page stays open. The free AI voice has daily limits shared by all visitors, and free voice services can change or end at any time. If the free AI voice is unavailable or its daily limit is reached, your device voice is used instead.</p>
   <h2>Ask AI</h2>
   <p>Type your question below and press the Send button. The answer appears on this page and your screen reader reads it aloud automatically. Under every answer there is a Listen button and an Actions button. The Actions button opens a menu where you can copy the answer, share it, or save it to your notes. Saved notes are stored only on your own device.</p>
   <p><strong>Privacy:</strong> Questions you send are processed by external AI services through our server. Do not enter passwords, identity numbers, financial details or other sensitive information. Free AI services may use submitted text under their own data policies. Saved notes stay only in this browser. AI answers may be wrong; verify important facts.</p>
   <form id="ai-form" action="#">
-    <label for="ai-input">Type your question</label><br>
-    <textarea id="ai-input" rows="3" maxlength="2000" style="width:100%;max-width:40em;"></textarea><br>
+    <label for="ai-input">Type your question. You can ask in English or Hindi.</label><br>
+    <textarea id="ai-input" rows="3" maxlength="2000" aria-describedby="ai-counter" style="width:100%;max-width:40em;"></textarea><br>
+    <p id="ai-counter">2000 characters left</p>
+    <p id="ai-examples-label" style="margin-bottom:0.2em;">Or try an example question:</p>
+    <div role="group" aria-labelledby="ai-examples-label">
+      <button type="button" class="button ai-example">What is artificial intelligence in simple words?</button>
+      <button type="button" class="button ai-example">Explain how screen readers help blind people.</button>
+      <button type="button" class="button ai-example">Give me three simple tips for learning English.</button>
+    </div>
     <button type="submit" id="ai-send" class="button">Send</button>
     <button type="button" id="ai-stop" class="button" hidden>Stop the voice</button>
   </form>
   <p id="ai-status" role="status" aria-live="polite" style="position:absolute;left:-9999px;"></p>
   <div id="ai-chat" role="log" aria-live="polite" aria-label="Conversation with the VTV Assistant" style="margin-top:1em;"></div>
+    <button type="button" id="ai-download-chat" class="button">Download the conversation</button>
+    <button type="button" id="ai-clear" class="button">Clear the conversation</button>
   <section aria-labelledby="notes-heading">
     <h2 id="notes-heading">My Saved Notes</h2>
     <p>Answers that you save with the Save to Notes action appear here. They stay only on this device, in this browser.</p>
@@ -91,11 +100,35 @@
     var chat = document.getElementById("ai-chat");
     var stopBtn = document.getElementById("ai-stop");
     var status = document.getElementById("ai-status");
+    var counter = document.getElementById("ai-counter");
+    var lastExchange = null;
+    var lowLeft = -1;
     var openMenu = null;
 
     function say(text) {
       status.textContent = "";
       window.setTimeout(function () { status.textContent = text; }, 40);
+    }
+    function updateCounter() {
+      var left = 2000 - input.value.length;
+      counter.textContent = left + " characters left";
+      if (left <= 100) {
+        if (lowLeft < 0) say("Only " + left + " characters left.");
+        lowLeft = left;
+      } else {
+        lowLeft = -1;
+      }
+    }
+    input.addEventListener("input", updateCounter);
+    updateCounter();
+    var exampleButtons = document.querySelectorAll(".ai-example");
+    for (var ei = 0; ei < exampleButtons.length; ei++) {
+      exampleButtons[ei].addEventListener("click", function () {
+        input.value = this.textContent;
+        updateCounter();
+        input.focus();
+        say("Example question added. Press the Send button to ask it.");
+      });
     }
 
     var voiceCache = new Map();
@@ -324,15 +357,21 @@
       var msg = input.value.trim();
       if (!msg) return;
       input.value = "";
+      updateCounter();
+      var outgoing = msg;
+      if (lastExchange) {
+        outgoing = "Earlier in this conversation, the user asked: \"" + lastExchange.q.slice(0, 500) + "\" and you answered: \"" + lastExchange.a.slice(0, 1000) + "\". Now the user asks: " + msg;
+      }
       addPara("You: " + msg, "ai-q");
       var thinking = addPara("VTV Assistant is thinking. Please wait.", "ai-a");
       fetch(WORKER, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: msg })
+        body: JSON.stringify({ message: outgoing })
       }).then(function (r) { return r.json(); }).then(function (d) {
         var ans = d.answer || d.error || "Sorry, something went wrong. Please try again.";
         thinking.textContent = "VTV Assistant: " + ans;
+        lastExchange = { q: msg, a: ans };
         var listenBtn = document.createElement("button");
         listenBtn.type = "button";
         listenBtn.className = "button";
@@ -343,6 +382,31 @@
       }).catch(function () {
         thinking.textContent = "VTV Assistant: Sorry, I could not reach the service. Please check your internet and try again.";
       });
+    });
+
+    document.getElementById("ai-clear").addEventListener("click", function () {
+      stopVoice();
+      chat.innerHTML = "";
+      lastExchange = null;
+      say("Conversation cleared. The assistant has forgotten this conversation.");
+    });
+    document.getElementById("ai-download-chat").addEventListener("click", function () {
+      var paras = chat.querySelectorAll("p");
+      if (!paras.length) { say("There is no conversation to download yet."); return; }
+      var parts = [];
+      for (var pi = 0; pi < paras.length; pi++) parts.push(paras[pi].textContent);
+      try {
+        var blob = new Blob([parts.join("\n\n")], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "vtv-assistant-conversation.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        say("Your conversation was downloaded as a text file named vtv-assistant-conversation.txt.");
+      } catch (e) {
+        say("Download failed on this device. Please use the Copy action on each answer instead.");
+      }
     });
 
     renderNotes();
