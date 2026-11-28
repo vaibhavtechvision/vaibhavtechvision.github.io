@@ -63,12 +63,12 @@
 
 
 <main id="main">
-  <h1>Hindi Text Reader (हिंदी टेक्स्ट रीडर)</h1>
+  <h1>Hindi Text Reader</h1>
   <p>Paste or type any Hindi text below, and your phone or computer reads it aloud in a Hindi voice. It reads English text too. This page is made for blind and low-vision readers: every control has a clear label, works from the keyboard, and speaks its status.</p>
   <p class="hint">Everything is spoken by your own device; your text is not sent anywhere. Long text is read in small parts, one after another, so it does not stop in the middle. This tool speaks the text aloud; it cannot save the speech as a sound file.</p>
 
-  <label for="hr-text">Text to read aloud (पढ़ने के लिए टेक्स्ट यहाँ लिखें या चिपकाएँ)</label>
-  <textarea id="hr-text" rows="6" placeholder="यहाँ हिंदी में कुछ भी लिखें या चिपकाएँ..."></textarea>
+  <label for="hr-text">Text to read aloud</label>
+  <textarea id="hr-text" rows="6" placeholder="Type or paste Hindi text here..."></textarea>
   <p class="hint" id="hr-count" aria-hidden="true">0 characters</p>
 
   <label for="hr-voice">Voice (Hindi voices are listed first)</label>
@@ -81,8 +81,7 @@
 
   <p>
     <button class="action" type="button" id="hr-speak">Read it aloud</button>
-    <button class="action" type="button" id="hr-pause">Pause</button>
-    <button class="action" type="button" id="hr-resume">Resume</button>
+    <button class="action" type="button" id="hr-pause" aria-pressed="false">Pause</button>
     <button class="action" type="button" id="hr-stop">Stop</button>
     <button class="action" type="button" id="hr-sample">Try a sample text</button>
   </p>
@@ -179,6 +178,7 @@
   function say(i){
     if(stopped||i>=chunks.length){
       speaking=false;
+      setToggle(false);
       $('hr-status').textContent=stopped?'Stopped.':'Finished speaking the whole text.';
       return;
     }
@@ -204,18 +204,22 @@
     if(!voices.length) fill();
     if(!voices.length){$('hr-status').textContent='Sorry: no speaking voices were found on this device.';return;}
     speechSynthesis.cancel();
-    chunks=splitText(t); stopped=false; paused=false; speaking=true;
+    chunks=splitText(t); stopped=false; paused=false; speaking=true; setToggle(false);
     $('hr-status').textContent=chunks.length>1?('Speaking in '+chunks.length+' parts...'):'Speaking...';
     say(0);
   });
+  function setToggle(isPaused){
+    $('hr-pause').textContent=isPaused?'Resume':'Pause';
+    $('hr-pause').setAttribute('aria-pressed',isPaused?'true':'false');
+  }
   $('hr-pause').addEventListener('click',function(){
-    if(window.speechSynthesis&&speaking&&!paused){speechSynthesis.pause();paused=true;$('hr-status').textContent='Paused.';}
-  });
-  $('hr-resume').addEventListener('click',function(){
-    if(window.speechSynthesis&&paused){speechSynthesis.resume();paused=false;$('hr-status').textContent='Speaking...';}
+    if(!window.speechSynthesis) return;
+    if(!speaking){$('hr-status').textContent='Nothing is playing right now.';return;}
+    if(!paused){speechSynthesis.pause();paused=true;setToggle(true);$('hr-status').textContent='Paused. Press the same button again to resume.';}
+    else{speechSynthesis.resume();paused=false;setToggle(false);$('hr-status').textContent='Speaking...';}
   });
   $('hr-stop').addEventListener('click',function(){
-    if(window.speechSynthesis){stopped=true;speaking=false;paused=false;speechSynthesis.cancel();$('hr-status').textContent='Stopped.';}
+    if(window.speechSynthesis){stopped=true;speaking=false;paused=false;setToggle(false);speechSynthesis.cancel();$('hr-status').textContent='Stopped.';}
   });
   $('hr-sample').addEventListener('click',function(){
     $('hr-text').value='नमस्ते! यह एक परीक्षण वाक्य है। आप जो भी लिखेंगे, यह पृष्ठ उसे पढ़कर सुना देगा।';
