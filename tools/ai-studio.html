@@ -70,8 +70,8 @@
   <p><strong>Privacy:</strong> Questions you send are processed by external AI services through our server. Do not enter passwords, identity numbers, financial details or other sensitive information. Free AI services may use submitted text under their own data policies. Saved notes stay only in this browser. AI answers may be wrong; verify important facts.</p>
   <form id="ai-form" action="#">
     <label for="ai-input">Type your question. You can ask in English or Hindi.</label><br>
-    <textarea id="ai-input" rows="3" maxlength="2000" aria-describedby="ai-counter" style="width:100%;max-width:40em;"></textarea><br>
-    <p id="ai-counter">2000 characters left</p>
+    <textarea id="ai-input" rows="3" aria-describedby="ai-counter" style="width:100%;max-width:40em;"></textarea><br>
+    <p id="ai-counter">0 characters</p>
     <p id="ai-examples-label" style="margin-bottom:0.2em;">Or try an example question:</p>
     <div role="group" aria-labelledby="ai-examples-label">
       <button type="button" class="button ai-example">What is artificial intelligence in simple words?</button>
@@ -109,12 +109,13 @@
       status.textContent = "";
       window.setTimeout(function () { status.textContent = text; }, 40);
     }
+    var LONG_LIMIT = 50000;
     function updateCounter() {
-      var left = 2000 - input.value.length;
-      counter.textContent = left + " characters left";
-      if (left <= 100) {
-        if (lowLeft < 0) say("Only " + left + " characters left.");
-        lowLeft = left;
+      var len = input.value.length;
+      counter.textContent = len + " characters";
+      if (len > LONG_LIMIT) {
+        if (lowLeft < 0) say("Your question is very long. The AI service may not read all of it. For very long documents, the AI Document Reader works better.");
+        lowLeft = len;
       } else {
         lowLeft = -1;
       }
