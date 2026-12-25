@@ -102,6 +102,20 @@
         if (!article) return;
         window.speechSynthesis.cancel();
         var utterance = new SpeechSynthesisUtterance(article.textContent);
+        var code = '';
+        var picker = document.getElementById('site-language');
+        if (picker && picker.value && picker.value !== 'en') code = picker.value;
+        if (!code) {
+          var m = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([^;]+)/);
+          if (m && m[1] && m[1] !== 'en') code = m[1];
+        }
+        if (code) {
+          utterance.lang = code;
+          var voices = window.speechSynthesis.getVoices();
+          for (var i = 0; i < voices.length; i++) {
+            if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(code) === 0) { utterance.voice = voices[i]; break; }
+          }
+        }
         utterance.rate = 0.95;
         window.speechSynthesis.speak(utterance);
       });
