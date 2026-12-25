@@ -162,3 +162,201 @@
     input.focus();
   });
 })();
+
+// Language selector: a "Language" menu at the top of every page, next to the
+// Menu button. Picking a language translates the whole page through Google
+// Translate, and "Original English" switches back. The choice is remembered
+// with a cookie, so every page opens in the chosen language.
+(function () {
+  var nav = document.querySelector('header .main-nav');
+  if (!nav) return;
+
+  var LANGUAGES = [
+    ['en', 'Original English'],
+    ['hi', 'हिन्दी (Hindi)'],
+    ['as', 'অসমীয়া (Assamese)'],
+    ['bn', 'বাংলা (Bengali)'],
+    ['bho', 'भोजपुरी (Bhojpuri)'],
+    ['doi', 'डोगरी (Dogri)'],
+    ['gu', 'ગુજરાતી (Gujarati)'],
+    ['kn', 'ಕನ್ನಡ (Kannada)'],
+    ['ks', 'کٲشُر (Kashmiri)'],
+    ['gom', 'कोंकणी (Konkani)'],
+    ['mai', 'मैथिली (Maithili)'],
+    ['ml', 'മലയാളം (Malayalam)'],
+    ['mni-Mtei', 'ꯃꯤꯇꯩꯂꯣꯟ (Meiteilon)'],
+    ['mr', 'मराठी (Marathi)'],
+    ['ne', 'नेपाली (Nepali)'],
+    ['or', 'ଓଡ଼ିଆ (Odia)'],
+    ['pa', 'ਪੰਜਾਬੀ (Punjabi)'],
+    ['sa', 'संस्कृतम् (Sanskrit)'],
+    ['sat', 'ᱥᱟᱱᱛᱟᱲᱤ (Santali)'],
+    ['sd', 'سنڌي (Sindhi)'],
+    ['ta', 'தமிழ் (Tamil)'],
+    ['te', 'తెలుగు (Telugu)'],
+    ['ur', 'اردو (Urdu)'],
+    ['af', 'Afrikaans'],
+    ['sq', 'Albanian'],
+    ['am', 'Amharic'],
+    ['ar', 'Arabic'],
+    ['hy', 'Armenian'],
+    ['az', 'Azerbaijani'],
+    ['eu', 'Basque'],
+    ['be', 'Belarusian'],
+    ['bs', 'Bosnian'],
+    ['bg', 'Bulgarian'],
+    ['ca', 'Catalan'],
+    ['ceb', 'Cebuano'],
+    ['ny', 'Chichewa'],
+    ['zh-CN', 'Chinese (Simplified)'],
+    ['zh-TW', 'Chinese (Traditional)'],
+    ['co', 'Corsican'],
+    ['hr', 'Croatian'],
+    ['cs', 'Czech'],
+    ['da', 'Danish'],
+    ['nl', 'Dutch'],
+    ['eo', 'Esperanto'],
+    ['et', 'Estonian'],
+    ['tl', 'Filipino'],
+    ['fi', 'Finnish'],
+    ['fr', 'French'],
+    ['fy', 'Frisian'],
+    ['gl', 'Galician'],
+    ['ka', 'Georgian'],
+    ['de', 'German'],
+    ['el', 'Greek'],
+    ['ht', 'Haitian Creole'],
+    ['ha', 'Hausa'],
+    ['haw', 'Hawaiian'],
+    ['iw', 'Hebrew'],
+    ['hmn', 'Hmong'],
+    ['hu', 'Hungarian'],
+    ['is', 'Icelandic'],
+    ['ig', 'Igbo'],
+    ['id', 'Indonesian'],
+    ['ga', 'Irish'],
+    ['it', 'Italian'],
+    ['ja', 'Japanese'],
+    ['jw', 'Javanese'],
+    ['kk', 'Kazakh'],
+    ['km', 'Khmer'],
+    ['rw', 'Kinyarwanda'],
+    ['ko', 'Korean'],
+    ['ku', 'Kurdish'],
+    ['ky', 'Kyrgyz'],
+    ['lo', 'Lao'],
+    ['la', 'Latin'],
+    ['lv', 'Latvian'],
+    ['lt', 'Lithuanian'],
+    ['lb', 'Luxembourgish'],
+    ['mk', 'Macedonian'],
+    ['mg', 'Malagasy'],
+    ['ms', 'Malay'],
+    ['mt', 'Maltese'],
+    ['mi', 'Maori'],
+    ['mn', 'Mongolian'],
+    ['my', 'Myanmar'],
+    ['no', 'Norwegian'],
+    ['ps', 'Pashto'],
+    ['fa', 'Persian'],
+    ['pl', 'Polish'],
+    ['pt', 'Portuguese'],
+    ['ro', 'Romanian'],
+    ['ru', 'Russian'],
+    ['sm', 'Samoan'],
+    ['gd', 'Scots Gaelic'],
+    ['sr', 'Serbian'],
+    ['st', 'Sesotho'],
+    ['sn', 'Shona'],
+    ['si', 'Sinhala'],
+    ['sk', 'Slovak'],
+    ['sl', 'Slovenian'],
+    ['so', 'Somali'],
+    ['es', 'Spanish'],
+    ['su', 'Sundanese'],
+    ['sw', 'Swahili'],
+    ['sv', 'Swedish'],
+    ['tg', 'Tajik'],
+    ['tt', 'Tatar'],
+    ['th', 'Thai'],
+    ['tr', 'Turkish'],
+    ['tk', 'Turkmen'],
+    ['uk', 'Ukrainian'],
+    ['ug', 'Uyghur'],
+    ['uz', 'Uzbek'],
+    ['vi', 'Vietnamese'],
+    ['cy', 'Welsh'],
+    ['xh', 'Xhosa'],
+    ['yi', 'Yiddish'],
+    ['yo', 'Yoruba'],
+    ['zu', 'Zulu']
+  ];
+
+  function currentLanguage() {
+    var match = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([^;]+)/);
+    return match ? match[1] : 'en';
+  }
+
+  function applyLanguage(code) {
+    if (code === 'en') {
+      document.cookie = 'googtrans=; path=/; max-age=0';
+    } else {
+      document.cookie = 'googtrans=/en/' + code + '; path=/; max-age=31536000';
+    }
+    window.location.reload();
+  }
+
+  var style = document.createElement('style');
+  style.textContent =
+    '.language-picker{display:inline-block;margin:0.5em 0 0.5em 0.75em;vertical-align:middle}' +
+    '.language-picker label{position:absolute;left:-9999px}' +
+    '.language-picker select{font-size:1em;padding:0.45em 0.6em;border:2px solid #1a4f8a;background:#ffffff;color:#1a4f8a;border-radius:6px;max-width:13em}' +
+    '.language-picker select:focus-visible{outline:3px solid #ff9800;outline-offset:2px}';
+  document.head.appendChild(style);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'language-picker';
+  var label = document.createElement('label');
+  label.setAttribute('for', 'site-language');
+  label.textContent = 'Language';
+  var select = document.createElement('select');
+  select.id = 'site-language';
+  select.setAttribute('aria-label', 'Select website language');
+  LANGUAGES.forEach(function (lang) {
+    var option = document.createElement('option');
+    option.value = lang[0];
+    option.textContent = lang[1];
+    select.appendChild(option);
+  });
+  select.value = currentLanguage();
+  select.addEventListener('change', function () {
+    applyLanguage(select.value);
+  });
+  wrap.appendChild(label);
+  wrap.appendChild(select);
+
+  var menuToggle = nav.querySelector('.menu-toggle');
+  if (menuToggle) {
+    nav.insertBefore(wrap, menuToggle.nextSibling);
+  } else {
+    nav.insertBefore(wrap, nav.firstChild);
+  }
+
+  if (currentLanguage() !== 'en') {
+    window.vtvGoogleTranslateReady = function () {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        autoDisplay: false,
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google-translate-holder');
+    };
+    var holder = document.createElement('div');
+    holder.id = 'google-translate-holder';
+    holder.style.display = 'none';
+    document.body.appendChild(holder);
+    var gt = document.createElement('script');
+    gt.src = 'https://translate.google.com/translate_a/element.js?cb=vtvGoogleTranslateReady';
+    gt.async = true;
+    document.head.appendChild(gt);
+  }
+})();
