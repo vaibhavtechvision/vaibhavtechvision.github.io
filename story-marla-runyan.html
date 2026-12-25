@@ -62,7 +62,7 @@
   </nav>
 </header>
 
-  
+<main id="main" tabindex="-1">
   <article class="story" id="story-marla-runyan">
         <h1>Marla Runyan</h1>
         <p class="story-line">born 1969, United States</p>
@@ -77,31 +77,54 @@
         <p>In 1999 Marla won the 1500 and 3000 metres at the Pan American Games. In 2000, at the Olympic Games in Sydney, she finished fifth in the Olympic 1500-metre final, the highest place by an American woman in that event at those Games, and became the first legally blind athlete to compete for the United States at the Olympics. She later set an American record in the 5000 metres and became a top marathon runner, finishing in the top five at Boston and Chicago.</p>
         <h2>What we learn</h2>
         <p>Marla Runyan refuses to measure her finish line with anyone else&#x27;s eyes. Your limits are yours to test, not theirs to announce.</p>
-        <button type="button" class="story-listen" data-story="story-marla-runyan" aria-label="Listen to the story of Marla Runyan">Listen to this story</button>
+        <div class="story-audio">
+          <button type="button" class="story-listen" data-story="story-marla-runyan" aria-label="Listen to the story of Marla Runyan">Listen to this story</button>
+          <button type="button" class="story-stop" data-story="story-marla-runyan" aria-label="Stop reading the story aloud">Stop reading</button>
+          <p class="story-audio-status" role="status" aria-live="polite"></p>
+        </div>
       </article>
+</main>
 
 
   <style>
   .story { margin: 2em 0; }
   .story-line { font-style: italic; }
   .story-lesson { font-weight: bold; }
-  .story-listen { font-size: 1em; padding: 0.6em 1.2em; border: 2px solid #1a4f8a; background: #ffffff; color: #1a4f8a; border-radius: 6px; cursor: pointer; }
-  .story-listen:focus-visible { outline: 3px solid #ff9800; outline-offset: 2px; }
+  .story-audio { margin: 2em 0 0; }
+  .story-listen, .story-stop { font-size: 1em; padding: 0.6em 1.2em; border: 2px solid #1a4f8a; background: #ffffff; color: #1a4f8a; border-radius: 6px; cursor: pointer; }
+  .story-stop { margin-left: 0.75em; }
+  .story-listen:focus-visible, .story-stop:focus-visible { outline: 3px solid #ff9800; outline-offset: 2px; }
+  .story-audio-status { min-height: 1.6em; margin: 0.75em 0 0; font-weight: bold; }
   </style>
 
   <script>
   (function () {
     var buttons = document.querySelectorAll('.story-listen');
+    var stops = document.querySelectorAll('.story-stop');
     if (!('speechSynthesis' in window)) {
       buttons.forEach(function (b) { b.hidden = true; });
+      stops.forEach(function (s) { s.hidden = true; });
       return;
     }
+    var current = null;
     buttons.forEach(function (button) {
+      var wrap = button.closest('.story-audio');
+      var stopBtn = wrap ? wrap.querySelector('.story-stop') : null;
+      var status = wrap ? wrap.querySelector('.story-audio-status') : null;
+      function say(text) { if (status) status.textContent = text; }
+
       button.addEventListener('click', function () {
         var article = document.getElementById(button.getAttribute('data-story'));
         if (!article) return;
         window.speechSynthesis.cancel();
-        var utterance = new SpeechSynthesisUtterance(article.textContent);
+        var token = {};
+        current = token;
+
+        var spoken = article.cloneNode(true);
+        var controls = spoken.querySelector('.story-audio');
+        if (controls) controls.parentNode.removeChild(controls);
+        var utterance = new SpeechSynthesisUtterance(spoken.textContent);
+
         var code = '';
         var picker = document.getElementById('site-language');
         if (picker && picker.value && picker.value !== 'en') code = picker.value;
@@ -117,8 +140,29 @@
           }
         }
         utterance.rate = 0.95;
+        utterance.onend = function () {
+          if (current !== token) return;
+          current = null;
+          say('Finished reading the story.');
+        };
+        utterance.onerror = function () {
+          if (current !== token) return;
+          current = null;
+          say('Reading stopped.');
+        };
+        say('Reading the story aloud. Press Stop reading to stop.');
         window.speechSynthesis.speak(utterance);
       });
+
+      if (stopBtn) {
+        stopBtn.addEventListener('click', function () {
+          var wasReading = !!(current || window.speechSynthesis.speaking);
+          current = null;
+          window.speechSynthesis.cancel();
+          say(wasReading ? 'Reading stopped.' : 'Nothing is being read right now. Press Listen to this story to start.');
+          button.focus();
+        });
+      }
     });
   })();
   </script>
