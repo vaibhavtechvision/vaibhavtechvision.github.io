@@ -360,3 +360,37 @@
     document.head.appendChild(gt);
   }
 })();
+
+
+// Stories and Quiz links in the Contents menu, on every page.
+(function () {
+  function addContentLinks() {
+    var menu = document.getElementById('contents-menu');
+    if (!menu) return;
+    if (menu.querySelector('a[href="stories.html"]')) return;
+    function item(href, label) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = label;
+      li.appendChild(a);
+      return li;
+    }
+    var stories = item('stories.html', 'Stories');
+    var quiz = item('quiz.html', 'Quiz');
+    var blogLink = menu.querySelector('a[href="contents/blog.html"]');
+    var blogItem = blogLink ? blogLink.closest('li') : null;
+    if (blogItem && blogItem.parentNode === menu) {
+      menu.insertBefore(quiz, blogItem.nextSibling);
+      menu.insertBefore(stories, quiz);
+    } else {
+      menu.appendChild(stories);
+      menu.appendChild(quiz);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addContentLinks);
+  } else {
+    addContentLinks();
+  }
+})();
