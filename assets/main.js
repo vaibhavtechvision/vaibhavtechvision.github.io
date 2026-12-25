@@ -86,3 +86,79 @@
   window.addEventListener('hashchange', openForHash);
   openForHash();
 })();
+
+// All Tools page: a search box above the category tabs. Typing filters the
+// tool cards by name and description, and works together with the tabs.
+(function () {
+  var tabsGroup = document.querySelector('.tool-tabs');
+  var status = document.getElementById('tool-tab-status');
+  var cards = document.querySelectorAll('.tool-card');
+  if (!tabsGroup || !cards.length) return;
+
+  var style = document.createElement('style');
+  style.textContent =
+    '.tool-search{margin:1em 0}' +
+    '.tool-search label{display:block;font-weight:bold;margin-bottom:0.3em}' +
+    '.tool-search input{font-size:1.1em;padding:0.6em 0.8em;width:100%;max-width:26em;border:2px solid #1a4f8a;border-radius:6px;color:#1a4f8a;background:#ffffff}' +
+    '.tool-search input:focus-visible{outline:3px solid #ff9800;outline-offset:2px}' +
+    '.tool-search button{font-size:1em;padding:0.6em 1.2em;margin-left:0.5em;border:2px solid #1a4f8a;background:#ffffff;color:#1a4f8a;border-radius:6px;cursor:pointer}' +
+    '.tool-search button:focus-visible{outline:3px solid #ff9800;outline-offset:2px}';
+  document.head.appendChild(style);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'tool-search';
+  var label = document.createElement('label');
+  label.setAttribute('for', 'tool-search');
+  label.textContent = 'Search tools';
+  var input = document.createElement('input');
+  input.type = 'search';
+  input.id = 'tool-search';
+  input.placeholder = 'Type a tool name, for example PDF';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  var clearButton = document.createElement('button');
+  clearButton.type = 'button';
+  clearButton.id = 'tool-search-clear';
+  clearButton.textContent = 'Clear search';
+  wrap.appendChild(label);
+  wrap.appendChild(input);
+  wrap.appendChild(clearButton);
+  tabsGroup.parentNode.insertBefore(wrap, tabsGroup);
+
+  function activeCategory() {
+    var pressed = tabsGroup.querySelector('.tool-tab[aria-pressed="true"]');
+    return pressed ? pressed.getAttribute('data-cat') : 'all';
+  }
+
+  function applyFilter() {
+    var query = input.value.trim().toLowerCase();
+    var cat = activeCategory();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var okCat = (cat === 'all' || card.getAttribute('data-cat') === cat);
+      var text = (card.textContent || '').toLowerCase();
+      var okQuery = (!query || text.indexOf(query) !== -1);
+      var ok = okCat && okQuery;
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (!status) return;
+    if (query) {
+      status.textContent = shown + ' of ' + cards.length + ' tools match "' + input.value.trim() + '".';
+    } else {
+      status.textContent = 'Showing ' + shown + ' of ' + cards.length + ' tools.';
+    }
+  }
+
+  // Re-apply the combined filter after a category tab does its own filtering.
+  tabsGroup.addEventListener('click', function () {
+    setTimeout(applyFilter, 0);
+  });
+
+  input.addEventListener('input', applyFilter);
+  clearButton.addEventListener('click', function () {
+    input.value = '';
+    applyFilter();
+    input.focus();
+  });
+})();
