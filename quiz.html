@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Quiz | Vaibhav Tech Vision</title>
+<meta name="description" content="Play a fun knowledge quiz with questions on India, science, sports, maths and more. Fully keyboard and screen-reader friendly.">
+<link rel="stylesheet" href="assets/style.css?v=3">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<script data-goatcounter="https://vaibhavtechvision.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">Vaibhav Tech Vision
+    <span class="tagline">Accessible technology for everyone</span>
+  </a>
+  <nav class="main-nav" aria-label="Main">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="site-menu">Menu</button>
+    <ul class="menu" id="site-menu">
+      <li><a href="index.html">Home</a></li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="events-menu">Events</button>
+        <ul class="submenu" id="events-menu">
+          <li><a href="events/index.html">All Events</a></li>
+          <li><a href="events/upcoming.html">Upcoming Events</a></li>
+          <li><a href="events/past.html">Past Events</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="tools-menu">Tools</button>
+        <ul class="submenu" id="tools-menu">
+          <li><a href="tools/index.html">All Tools</a></li>
+          <li><a href="tools/ai-studio.html">AI Studio</a></li>
+          <li><a href="tools/pdf-manipulation.html">PDF Manipulation Tools</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="contents-menu">Contents</button>
+        <ul class="submenu" id="contents-menu">
+          <li><a href="contents/blog.html">Blog</a></li>
+          <li><a href="contents/apps.html">Apps</a></li>
+          <li><a href="contents/jobs.html">Jobs</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="submenu-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="who-menu">Who We Are</button>
+        <ul class="submenu" id="who-menu">
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="who-we-are/our-team.html">Our Team</a></li>
+          <li><a href="who-we-are/our-channels.html">Our Channels</a></li>
+          <li><a href="who-we-are/contact.html">Contact Us</a></li>
+          <li><a href="who-we-are/join-groups.html">Join Our Groups</a></li>
+          <li><a href="who-we-are/volunteer.html">Join as Volunteer</a></li>
+        </ul>
+      </li>
+      <li><a href="courses.html">Courses</a></li>
+      <li><a href="playlists.html">Playlists</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+</header>
+
+  <main id="main">
+  <h1>Knowledge Quiz</h1>
+  <p>Play a fun quiz on India, science, sports, maths and more. Each round picks 10 random questions from a growing bank, so you get a fresh set every time. Everything works with the keyboard and screen readers.</p>
+  <h2>How to play</h2>
+  <ol>
+    <li>Press Start Quiz.</li>
+    <li>Read the question, then press 1, 2, 3 or 4 to pick an answer, or Tab to the four option buttons.</li>
+    <li>After each answer the game tells you if it was right and what the correct answer was.</li>
+    <li>After 10 questions your score is announced. Press Play Again for a fresh round.</li>
+  </ol>
+  <p>Maths questions are generated fresh by the computer every round, so they never repeat.</p>
+  <section aria-label="Quiz game" id="quiz-app">
+    <p id="quiz-status" role="status" aria-live="polite">Press Start Quiz to begin.</p>
+    <button type="button" id="quiz-start">Start Quiz</button>
+    <div id="quiz-area" hidden>
+      <p id="quiz-question" aria-live="assertive" role="heading"></p>
+      <div id="quiz-options" role="group" aria-label="Answer options">
+        <button type="button" class="quiz-option" data-index="0"></button>
+        <button type="button" class="quiz-option" data-index="1"></button>
+        <button type="button" class="quiz-option" data-index="2"></button>
+        <button type="button" class="quiz-option" data-index="3"></button>
+      </div>
+      <p id="quiz-feedback" role="status" aria-live="polite"></p>
+      <p id="quiz-progress"></p>
+    </div>
+    <div id="quiz-result" hidden>
+      <h2>Round over</h2>
+      <p id="quiz-score" role="status" aria-live="polite"></p>
+      <button type="button" id="quiz-again">Play Again</button>
+    </div>
+  </section>
+  </main>
+
+  <style>
+  #quiz-app { margin: 2em 0; }
+  #quiz-start, #quiz-again { font-size: 1.1em; padding: 0.8em 1.6em; border: 2px solid #1a4f8a; background: #ffffff; color: #1a4f8a; border-radius: 6px; cursor: pointer; }
+  #quiz-start:focus-visible, #quiz-again:focus-visible { outline: 3px solid #ff9800; outline-offset: 2px; }
+  .quiz-option { display: block; width: 100%; max-width: 480px; text-align: left; font-size: 1.05em; margin: 0.4em 0; padding: 0.7em 1em; border: 2px solid #1a4f8a; background: #ffffff; color: #1a4f8a; border-radius: 6px; cursor: pointer; }
+  .quiz-option:focus-visible { outline: 3px solid #ff9800; outline-offset: 2px; }
+  #quiz-question { font-size: 1.2em; font-weight: bold; }
+  </style>
+
+  <script src="assets/quiz-data.js?v=1"></script>
+  <script>
+  (function () {
+    var bank = (window.QUIZ_BANK && window.QUIZ_BANK.length) ? window.QUIZ_BANK : [];
+    var QUESTIONS = 10;
+    var round = [], position = 0, score = 0, locked = false;
+    var startButton = document.getElementById('quiz-start');
+    var againButton = document.getElementById('quiz-again');
+    var area = document.getElementById('quiz-area');
+    var result = document.getElementById('quiz-result');
+    var status = document.getElementById('quiz-status');
+    var questionEl = document.getElementById('quiz-question');
+    var optionsEl = document.getElementById('quiz-options');
+    var feedback = document.getElementById('quiz-feedback');
+    var progress = document.getElementById('quiz-progress');
+    var scoreEl = document.getElementById('quiz-score');
+    var optionButtons = optionsEl ? Array.prototype.slice.call(optionsEl.querySelectorAll('.quiz-option')) : [];
+
+    function pickRound() {
+      var pool = bank.slice();
+      var picked = [];
+      while (picked.length < QUESTIONS && pool.length) {
+        var i = Math.floor(Math.random() * pool.length);
+        picked.push(pool.splice(i, 1)[0]);
+      }
+      picked.push({ q: makeMathsQuestion(), a: null, c: null, maths: true });
+      return shuffle(picked);
+    }
+
+    function makeMathsQuestion() {
+      var kind = Math.floor(Math.random() * 3);
+      var a, b;
+      if (kind === 0) {
+        a = 2 + Math.floor(Math.random() * 48);
+        b = 2 + Math.floor(Math.random() * 48);
+        return { q: 'What is ' + a + ' + ' + b + '?', answer: a + b };
+      }
+      if (kind === 1) {
+        a = 20 + Math.floor(Math.random() * 79);
+        b = 1 + Math.floor(Math.random() * 19);
+        return { q: 'What is ' + a + ' minus ' + b + '?', answer: a - b };
+      }
+      a = 2 + Math.floor(Math.random() * 11);
+      b = 2 + Math.floor(Math.random() * 11);
+      return { q: 'What is ' + a + ' times ' + b + '?', answer: a * b };
+    }
+
+    function shuffle(list) {
+      for (var i = list.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = list[i]; list[i] = list[j]; list[j] = t;
+      }
+      return list;
+    }
+
+    function answerSet(item) {
+      if (item.maths) {
+        var answers = [item.answer];
+        while (answers.length < 4) {
+          var delta = 1 + Math.floor(Math.random() * 9);
+          var candidate = item.answer + (Math.random() < 0.5 ? -delta : delta);
+          if (candidate >= 0 && answers.indexOf(candidate) === -1) answers.push(candidate);
+        }
+        return shuffle(answers);
+      }
+      var correct = item.a[item.c];
+      var others = item.a.slice();
+      others.splice(item.c, 1);
+      others = shuffle(others).slice(0, 3);
+      return shuffle([correct].concat(others));
+    }
+
+    function showQuestion() {
+      locked = false;
+      var item = round[position];
+      var answers = answerSet(item);
+      item.shown = answers;
+      questionEl.textContent = 'Question ' + (position + 1) + ' of ' + round.length + ': ' + item.q;
+      optionButtons.forEach(function (button, index) {
+        button.textContent = answers[index];
+        button.disabled = false;
+      });
+      feedback.textContent = '';
+      progress.textContent = 'Score: ' + score + ' out of ' + position;
+    }
+
+    function answer(index) {
+      if (locked) return;
+      locked = true;
+      var item = round[position];
+      var correct = item.maths ? item.answer : item.a[item.c];
+      var picked = item.shown[index];
+      var right = picked === correct;
+      if (right) score++;
+      feedback.textContent = right ? 'Correct!' : 'Not correct. The right answer is: ' + correct;
+      optionButtons.forEach(function (button) { button.disabled = true; });
+      progress.textContent = 'Score: ' + score + ' out of ' + (position + 1);
+      position++;
+      if (position < round.length) {
+        window.setTimeout(showQuestion, 1600);
+      } else {
+        window.setTimeout(function () {
+          area.hidden = true;
+          result.hidden = false;
+          scoreEl.textContent = 'You scored ' + score + ' out of ' + round.length + '.' + (score >= 8 ? ' Brilliant!' : score >= 5 ? ' Well done!' : ' Try another round, practice makes perfect.');
+        }, 1600);
+      }
+    }
+
+    function startRound() {
+      round = pickRound();
+      position = 0;
+      score = 0;
+      status.hidden = true;
+      startButton.hidden = true;
+      result.hidden = true;
+      area.hidden = false;
+      showQuestion();
+    }
+
+    if (startButton) startButton.addEventListener('click', startRound);
+    if (againButton) againButton.addEventListener('click', startRound);
+    optionButtons.forEach(function (button) {
+      button.addEventListener('click', function () { answer(parseInt(button.getAttribute('data-index'), 10)); });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (area.hidden) return;
+      var index = ['1', '2', '3', '4'].indexOf(event.key);
+      if (index !== -1 && !locked) { event.preventDefault(); answer(index); }
+    });
+  })();
+  </script>
+
+<footer class="site-footer">
+  <nav aria-label="Quick Links">
+    <h2 class="footer-heading">Quick Links</h2>
+    <ul>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="who-we-are/contact.html">Contact Us</a></li>
+      <li><a href="who-we-are/our-team.html">Our Team</a></li>
+      <li><a href="who-we-are/our-channels.html">Our Channels</a></li>
+      <li><a href="who-we-are/join-groups.html">Join Our Groups</a></li>
+      <li><a href="who-we-are/volunteer.html">Join as Volunteer</a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Products and Services">
+    <h2 class="footer-heading">Products and Services</h2>
+    <ul>
+      <li><a href="courses.html">Our Courses</a></li>
+      <li><a href="tools/ai-studio.html">AI Studio</a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Follow Us">
+    <h2 class="footer-heading">Follow Us</h2>
+    <ul>
+      <li><a href="https://www.youtube.com/@vaibhavtechvision581">YouTube</a></li>
+      <li><a href="https://whatsapp.com/channel/0029VaAIUBYBadmTkFVSI12H">WhatsApp Channel</a></li>
+      <li><a href="https://t.me/vaibhavtechvision">Telegram Channel</a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Policies">
+    <h2 class="footer-heading">Policies</h2>
+    <ul>
+      <li><a href="privacy.html">Privacy Policy</a></li>
+      <li><a href="terms.html">Terms of Use</a></li>
+      <li><a href="disclaimer.html">Disclaimer</a></li>
+      <li><a href="accessibility.html">Accessibility</a></li>
+      <li><a href="sitemap.html">Sitemap</a></li>
+    </ul>
+  </nav>
+  <p class="copyright">&#169; Vaibhav Tech Vision. All rights reserved. AI Assistant questions are sent to external AI services for processing. Saved notes stay in this browser. See our Privacy Policy.</p>
+</footer>
+<script src="assets/main.js?v=2"></script>
+</body>
+</html>
